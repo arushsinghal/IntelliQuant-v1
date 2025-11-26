@@ -1,0 +1,84 @@
+flowchart TB
+    subgraph "Trading Floor Scheduler"
+        Scheduler[trading_floor.py<br/>Scheduler Loop]
+    end
+
+    subgraph "AI Traders"
+        T1[Trader: Warren<br/>Value Investor]
+        T2[Trader: George<br/>Macro Trader]
+        T3[Trader: Ray<br/>Systematic Investor]
+        T4[Trader: Cathie<br/>Crypto/Innovation]
+    end
+
+    subgraph "Researcher Agent"
+        R[Researcher Agent<br/>Web Research & Analysis]
+    end
+
+    subgraph "Trader MCP Servers"
+        A[Accounts Server<br/>Portfolio Management]
+        M[Market Server<br/>Price Lookup]
+        P[Push Server<br/>Notifications]
+    end
+
+    subgraph "Researcher MCP Servers"
+        F[Fetch Server<br/>Web Scraping]
+        B[Brave Search<br/>Web Search]
+        MM1[Memory: Warren.db<br/>Knowledge Graph]
+        MM2[Memory: George.db<br/>Knowledge Graph]
+        MM3[Memory: Ray.db<br/>Knowledge Graph]
+        MM4[Memory: Cathie.db<br/>Knowledge Graph]
+    end
+
+    subgraph "Data Layer"
+        DB[(SQLite Database<br/>accounts.db)]
+        MarketAPI[Polygon.io API<br/>Market Data]
+    end
+
+    subgraph "UI Layer"
+        UI[Gradio Dashboard<br/>Real-time Monitoring]
+    end
+
+    Scheduler -->|"Concurrent Execution"| T1
+    Scheduler -->|"Concurrent Execution"| T2
+    Scheduler -->|"Concurrent Execution"| T3
+    Scheduler -->|"Concurrent Execution"| T4
+
+    T1 -->|"Uses as Tool"| R
+    T2 -->|"Uses as Tool"| R
+    T3 -->|"Uses as Tool"| R
+    T4 -->|"Uses as Tool"| R
+
+    T1 -->|"MCP Tools"| A
+    T1 -->|"MCP Tools"| M
+    T1 -->|"MCP Tools"| P
+    T2 -->|"MCP Tools"| A
+    T2 -->|"MCP Tools"| M
+    T2 -->|"MCP Tools"| P
+    T3 -->|"MCP Tools"| A
+    T3 -->|"MCP Tools"| M
+    T3 -->|"MCP Tools"| P
+    T4 -->|"MCP Tools"| A
+    T4 -->|"MCP Tools"| M
+    T4 -->|"MCP Tools"| P
+
+    R -->|"MCP Tools"| F
+    R -->|"MCP Tools"| B
+    R -->|"MCP Tools"| MM1
+    R -->|"MCP Tools"| MM2
+    R -->|"MCP Tools"| MM3
+    R -->|"MCP Tools"| MM4
+
+    A <-->|"Read/Write"| DB
+    M -->|"Fetch Prices"| MarketAPI
+    M -->|"Cache"| DB
+    UI <-->|"Read"| DB
+
+    style T1 fill:#e1f5ff
+    style T2 fill:#e1f5ff
+    style T3 fill:#e1f5ff
+    style T4 fill:#e1f5ff
+    style R fill:#fff4e1
+    style DB fill:#e8f5e9
+    style MarketAPI fill:#fce4ec
+    style UI fill:#f3e5f5
+

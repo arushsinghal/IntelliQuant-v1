@@ -1,0 +1,58 @@
+graph TB
+    subgraph "Core Orchestration"
+        trading_floor["trading_floor.py<br/>Scheduler & Trader Factory"]
+        traders["traders.py<br/>Trader Class & Model Router"]
+        templates["templates.py<br/>Agent Prompts & Instructions"]
+        tracers["tracers.py<br/>Observability & Logging"]
+    end
+
+    subgraph "Domain Models"
+        accounts["accounts.py<br/>Account & Transaction Models<br/>Concurrency Control"]
+        market["market.py<br/>Market Data Integration<br/>Price Fetching"]
+        database["database.py<br/>SQLite Persistence Layer"]
+    end
+
+    subgraph "MCP Servers"
+        accounts_server["accounts_server.py<br/>FastMCP Accounts Server"]
+        market_server["market_server.py<br/>FastMCP Market Server"]
+        push_server["push_server.py<br/>FastMCP Push Server"]
+        mcp_params["mcp_params.py<br/>MCP Configuration"]
+        accounts_client["accounts_client.py<br/>MCP Client Utilities"]
+    end
+
+    subgraph "UI & Utilities"
+        app["app.py<br/>Gradio Dashboard"]
+        util["util.py<br/>UI Styling & Colors"]
+        reset["reset.py<br/>Strategy Initialization"]
+    end
+
+    trading_floor -->|"Creates & Schedules"| traders
+    traders -->|"Uses Prompts"| templates
+    traders -->|"Registers"| tracers
+    traders -->|"Manages"| accounts_server
+    traders -->|"Manages"| market_server
+    traders -->|"Manages"| push_server
+    
+    accounts_server -->|"Operates On"| accounts
+    market_server -->|"Uses"| market
+    accounts -->|"Persists To"| database
+    market -->|"Caches To"| database
+    
+    accounts -->|"Uses Lock"| accounts
+    accounts -->|"Fetches Prices"| market
+    
+    traders -->|"Configures"| mcp_params
+    accounts_client -->|"Connects To"| accounts_server
+    
+    app -->|"Reads From"| database
+    app -->|"Uses Styles"| util
+    reset -->|"Initializes"| accounts
+
+    style trading_floor fill:#e3f2fd
+    style traders fill:#e3f2fd
+    style accounts fill:#fff3e0
+    style market fill:#fff3e0
+    style database fill:#e8f5e9
+    style accounts_server fill:#f3e5f5
+    style app fill:#fce4ec
+

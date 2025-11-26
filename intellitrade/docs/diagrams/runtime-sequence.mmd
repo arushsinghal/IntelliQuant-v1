@@ -1,0 +1,71 @@
+sequenceDiagram
+    participant Scheduler as Trading Floor Scheduler
+    participant Trader as Trader Agent<br/>(Warren/George/Ray/Cathie)
+    participant Researcher as Researcher Agent<br/>(Tool)
+    participant Accounts as Accounts MCP Server
+    participant Market as Market MCP Server
+    participant Push as Push MCP Server
+    participant Fetch as Fetch MCP Server
+    participant Brave as Brave Search MCP
+    participant Memory as Memory MCP<br/>(Per-Trader DB)
+    participant DB as SQLite Database
+    participant Polygon as Polygon.io API
+    participant UI as Gradio Dashboard
+
+    Note over Scheduler: Market hours check
+    Scheduler->>Trader: Start trading/rebalancing cycle
+    
+    Note over Trader: Initialize MCP Servers<br/>(AsyncExitStack)
+    Trader->>Accounts: Start Accounts Server
+    Trader->>Market: Start Market Server
+    Trader->>Push: Start Push Server
+    Trader->>Fetch: Start Fetch Server (via Researcher)
+    Trader->>Brave: Start Brave Search (via Researcher)
+    Trader->>Memory: Start Memory Server (via Researcher)
+    
+    Note over Trader: Create Agent with Tools
+    Trader->>Researcher: Create Researcher Tool
+    Trader->>Trader: Create Trader Agent<br/>(with Researcher as tool)
+    
+    Note over Trader: Load Account State
+    Trader->>Accounts: Read account resource
+    Accounts->>DB: Query account data
+    DB-->>Accounts: Return account JSON
+    Accounts-->>Trader: Account state
+    
+    Note over Trader: Execute Trading Cycle
+    Trader->>Researcher: Research opportunities
+    Researcher->>Brave: Search financial news
+    Brave-->>Researcher: Search results
+    Researcher->>Fetch: Fetch web pages
+    Fetch-->>Researcher: Page content
+    Researcher->>Memory: Store/retrieve knowledge
+    Memory-->>Researcher: Entity information
+    Researcher-->>Trader: Research findings
+    
+    Trader->>Market: Get share price
+    Market->>Polygon: Fetch price data
+    Polygon-->>Market: Price response
+    Market-->>Trader: Share price
+    
+    Note over Trader: Execute Trade (with Lock)
+    Trader->>Accounts: buy_shares(symbol, qty, rationale)
+    Accounts->>Accounts: Acquire account lock
+    Accounts->>DB: Read latest account state
+    Accounts->>Market: Get current price
+    Accounts->>DB: Write transaction + update balance
+    Accounts->>Accounts: Release lock
+    Accounts-->>Trader: Trade confirmation
+    
+    Trader->>Push: Send notification
+    Push-->>Trader: Notification sent
+    
+    Note over Trader: Complete Cycle
+    Trader->>Trader: Toggle do_trade flag
+    Trader-->>Scheduler: Cycle complete
+    
+    Note over UI: Auto-refresh (every 120s)
+    UI->>DB: Read account data
+    DB-->>UI: Portfolio updates
+    UI->>UI: Update charts & tables
+
